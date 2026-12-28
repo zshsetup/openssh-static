@@ -60,7 +60,7 @@ if [ "$OS" != Linux ] && [ "$STATIC" = 1 ]; then
 fi
 
 MAKE="${MAKE:-$(command -v gmake || command -v make)}"
-"$MAKE" --version 2>/dev/null | grep -q 'GNU Make' || {
+grep -q 'GNU Make' < <("$MAKE" --version 2>/dev/null) || {
   echo "GNU make required" >&2
   exit 1
 }
@@ -301,7 +301,7 @@ echo ">>> done: $BIN"
 if [ "$OS" = Linux ]; then
   if [ "$STATIC" = 1 ]; then
     # static musl libc embeds the loader path as a string, so check for an interpreter header.
-    if readelf -l "$BIN" | grep -q INTERP; then
+    if grep -q INTERP < <(readelf -l "$BIN"); then
       echo "WARNING: ssh references a dynamic loader, not fully static" >&2
     else
       echo "fully static"
@@ -312,7 +312,7 @@ if [ "$OS" = Linux ]; then
 else
   otool -L "$BIN"
   # only the system may supply libraries, not Homebrew or /usr/local
-  if otool -L "$BIN" | tail -n +2 | grep -q -v -E '^[[:space:]]+(/usr/lib/|/System/)'; then
+  if grep -q -v -E '^[[:space:]]+(/usr/lib/|/System/)' < <(otool -L "$BIN" | tail -n +2); then
     echo "ERROR: ssh links a library that is not part of macOS" >&2
     exit 1
   fi

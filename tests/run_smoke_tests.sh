@@ -33,7 +33,7 @@ fail() {
 }
 
 version="$("$BIN" -V 2>&1)"
-echo "$version" | grep -q '^OpenSSH_' || fail "ssh -V: $version"
+grep -q '^OpenSSH_' <<<"$version" || fail "ssh -V: $version"
 pass "$version"
 
 for tool in scp sftp ssh-add ssh-agent ssh-keygen ssh-keyscan; do
@@ -55,10 +55,10 @@ pass "generates keys, signs, and verifies"
 
 # the openssl tool makes a certificate, and speaks TLS with its own server
 ossl="$DIST/bin/openssl"
-"$ossl" version | grep -q '^OpenSSL ' || fail "openssl version"
+grep -q '^OpenSSL ' < <("$ossl" version) || fail "openssl version"
 "$ossl" req -x509 -newkey ed25519 -nodes -keyout "$TMP/tls.key" -out "$TMP/tls.crt" \
   -subj /CN=localhost -days 1 >"$TMP/req.log" 2>&1 || fail "openssl req: $(cat "$TMP/req.log")"
-"$ossl" x509 -in "$TMP/tls.crt" -noout -subject | grep -q CN=localhost || fail "openssl x509"
+grep -q CN=localhost < <("$ossl" x509 -in "$TMP/tls.crt" -noout -subject) || fail "openssl x509"
 pass "makes a certificate with openssl"
 tls_port=$((40000 + $$ % 20000))
 "$ossl" s_server -accept "$tls_port" -cert "$TMP/tls.crt" -key "$TMP/tls.key" -naccept 1 -quiet \
