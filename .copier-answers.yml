@@ -1,7 +1,8 @@
 # Changes here will be overwritten by Copier
-_commit: 5d84821
+_commit: 5970fc1
 _src_path: gh:audivir/copier-template
 description: Static build of the OpenSSH suite with OpenSSL and zlib linked in
+forge: github
 github_org: zshsetup
 project_name: openssh-static
 project_slug: openssh_static
